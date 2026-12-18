@@ -16,12 +16,16 @@ export const loginSchema = z.object({
   password: z.string(),
 })
 
-export function serializeUser(user: any) {
+export function serializeUser(user: { id: string; name: string; email: string; role: string }) {
   return { id: user.id, name: user.name, email: user.email, role: user.role }
 }
 
 export class AuthService {
   constructor(private users: UserRepository) {}
+
+  findUserById(id: string) {
+    return this.users.findById(id)
+  }
 
   async register(input: z.infer<typeof registerSchema>) {
     const existing = await this.users.findByEmail(input.email)

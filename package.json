@@ -1,0 +1,22 @@
+{
+  "name": "desafio-harness-legado",
+  "private": true,
+  "scripts": {
+    "start": "bash bin/start.sh",
+    "stop": "bash bin/stop.sh",
+    "gates": "node scripts/gates.mjs",
+    "hook:install": "git config core.hooksPath .githooks",
+    "build": "npm --prefix web run build",
+    "typecheck": "npx tsc --noEmit -p api/tsconfig.json && npx tsc --noEmit -p web/tsconfig.json",
+    "lint": "npx eslint api/src web/src --max-warnings=0",
+    "test:unit": "npm --prefix api test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "knip": "^6.56.2",
+    "madge": "^8.0.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

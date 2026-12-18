@@ -1,13 +1,20 @@
 import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
-import type { Request } from 'express'
-import { HttpError } from '../http/errors'
+import { ServiceError } from '../domain/service-error'
+import { env } from '../config/env'
 import { CurrentUser } from '../domain/ticket'
 import { AttachmentRepository } from '../repositories/attachment-repository'
 import { TicketService } from './ticket-service'
 
-const uploadDir = process.env.UPLOAD_DIR || '/tmp/balcao/uploads'
+const uploadDir = env.UPLOAD_DIR
+
+export type UploadedFile = {
+  size: number
+  mimetype: string
+  originalname: string
+  buffer: Buffer
+}
 
 const MAX_SIZE = 5 * 1024 * 1024
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'application/pdf', 'text/plain']
@@ -18,19 +25,17 @@ export class AttachmentService {
     private tickets: TicketService,
   ) {}
 
-  async upload(req: Request, ticketId: string) {
-    const user: CurrentUser = (req as any).user
+  async upload(user: CurrentUser, ticketId: string, file?: UploadedFile) {
     await this.tickets.getById(user, ticketId)
 
-    const file = req.file
     if (!file) {
-      throw new HttpError(422, 'validation_error', 'Envie o arquivo no campo file')
+      throw new ServiceError(422, 'validation_error', 'Envie o arquivo no campo file')
     }
     if (file.size > MAX_SIZE) {
-      throw new HttpError(413, 'file_too_large', 'O arquivo pode ter no máximo 5 MB')
+      throw new ServiceError(413, 'file_too_large', 'O arquivo pode ter no máximo 5 MB')
     }
     if (!ALLOWED_TYPES.includes(file.mimetype)) {
-      throw new HttpError(415, 'unsupported_type', 'Tipo de arquivo não suportado')
+      throw new ServiceError(415, 'unsupported_type', 'Tipo de arquivo não suportado')
     }
 
     fs.mkdirSync(uploadDir, { recursive: true })
@@ -50,12 +55,12 @@ export class AttachmentService {
   async getForDownload(user: CurrentUser, attachmentId: string) {
     const attachment = await this.attachments.findById(attachmentId)
     if (!attachment) {
-      throw new HttpError(404, 'not_found', 'Anexo não encontrado')
+      throw new ServiceError(404, 'not_found', 'Anexo não encontrado')
     }
     try {
       await this.tickets.getById(user, attachment.ticketId)
-    } catch (err) {
-      throw new HttpError(404, 'not_found', 'Anexo não encontrado')
+    } catch {
+      throw new ServiceError(404, 'not_found', 'Anexo não encontrado')
     }
     return { attachment, filePath: path.join(uploadDir, attachment.storedName) }
   }

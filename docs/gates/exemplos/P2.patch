@@ -1,0 +1,10 @@
+diff --git a/api/prisma/seed.ts b/api/prisma/seed.ts
+--- a/api/prisma/seed.ts
++++ b/api/prisma/seed.ts
+@@ -4,4 +4,5 @@ const prisma = new PrismaClient()
+ 
+ async function main() {
++  await prisma.user.create({ data: { name: 'Repetido', email: 'repetido@balcao.dev', passwordHash: 'hash', role: 'customer' } })
+   const admin = await prisma.user.upsert({
+     where: { email: 'admin@balcao.dev' },
+     update: {},
