@@ -52,8 +52,10 @@ for (const file of sourceFiles) {
     if (target && rel(file).startsWith('web/') && rel(target).startsWith('api/')) report('G8', rel(file))
   }
   const visit = (node) => {
-    if (ts.isPropertyAccessExpression(node) && node.name.text === 'env' && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'process' && node.expression.expression.kind === ts.SyntaxKind.Identifier && node.expression.expression.text === 'process' && !rel(file).startsWith('api/src/config/')) report('G5', rel(file))
-    if (ts.isPropertyAccessExpression(node) && node.name.text === 'env' && ts.isMetaProperty(node.expression) && node.expression.keywordToken === ts.SyntaxKind.ImportKeyword && !rel(file).startsWith('web/src/config/')) report('G5', rel(file))
+    const isProcessEnv = ts.isPropertyAccessExpression(node) && node.name.text === 'env' && ts.isIdentifier(node.expression) && node.expression.text === 'process'
+    const isImportMetaEnv = ts.isPropertyAccessExpression(node) && node.name.text === 'env' && ts.isMetaProperty(node.expression) && node.expression.keywordToken === ts.SyntaxKind.ImportKeyword
+    if (isProcessEnv && !rel(file).startsWith('api/src/config/')) report('G5', rel(file))
+    if (isImportMetaEnv && !rel(file).startsWith('web/src/config/')) report('G5', rel(file))
     ts.forEachChild(node, visit)
   }
   visit(source)
